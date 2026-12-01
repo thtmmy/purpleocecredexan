@@ -1,0 +1,354 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Transaction Processing</title>
+
+    <link rel="shortcut icon" href="{% static 'images/favicon.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #5f2162;
+            --gold: #fed034;
+            --background: #ffffff;
+            --text: #292929;
+            --muted: #777777;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--background);
+            font-family: 'Inter', sans-serif;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .processing-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 40px 30px;
+            background: #fff;
+            border: 1px solid #eeeeee;
+            border-radius: 23px;
+            text-align: center;
+            box-shadow: 0 15px 45px rgba(95,33,98,.10);
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 40px;
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .loader-container {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 28px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader {
+            width: 90px;
+            height: 90px;
+            border: 6px solid #f1e9f2;
+            border-top: 6px solid var(--primary);
+            border-right: 6px solid var(--gold);
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+        }
+
+        .loader-icon {
+            position: absolute;
+            font-size: 30px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 28px;
+        }
+
+        .status-box {
+            background: #faf7fa;
+            border: 1px solid #eee4ef;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 25px;
+        }
+
+        .status-label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .status {
+            color: var(--primary);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .countdown {
+            margin: 25px 0;
+        }
+
+        .countdown-number {
+            font-size: 38px;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .countdown-text {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .progress-track {
+            height: 7px;
+            width: 100%;
+            background: #eee8ef;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 25px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(
+                90deg,
+                var(--primary),
+                var(--gold)
+            );
+            border-radius: 20px;
+            transition: width 1s linear;
+        }
+
+        .pending-icon {
+            display: none;
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 22px;
+            border-radius: 50%;
+            background: #fff6d9;
+            color: var(--primary);
+            font-size: 35px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pending-message {
+            display: none;
+            background: #fff9e6;
+            border: 1px solid #f5e4a5;
+            padding: 16px;
+            border-radius: 13px;
+            margin-bottom: 22px;
+        }
+
+        .pending-message h3 {
+            font-size: 15px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .pending-message p {
+            font-size: 12px;
+            color: #777;
+            line-height: 1.7;
+        }
+
+        .home-btn {
+            display: none;
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .3s;
+        }
+
+        .home-btn:hover {
+            background: #451849;
+        }
+
+        .security-note {
+            margin-top: 25px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .completed-state .loader-container,
+        .completed-state .countdown,
+        .completed-state .progress-track {
+            display: none;
+        }
+
+        .completed-state .pending-icon {
+            display: flex;
+        }
+
+        .completed-state .pending-message,
+        .completed-state .home-btn {
+            display: block;
+        }
+
+        @media(max-width: 380px) {
+            .processing-card {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="processing-card" id="processingCard">
+
+    <div class="brand">
+        YOUR <span>BANK</span>
+    </div>
+
+    <div class="loader-container">
+        <div class="loader"></div>
+        <div class="loader-icon">🔒</div>
+    </div>
+
+    <div class="pending-icon">⏳</div>
+
+    <h1 id="pageTitle">Processing Transaction</h1>
+
+    <p class="description" id="description">
+        Please wait while your transaction is being processed.
+        Do not close this page.
+    </p>
+
+    <div class="status-box">
+        <div class="status-label">Transaction Status</div>
+        <div class="status" id="statusText">
+            Processing...
+        </div>
+    </div>
+
+    <div class="countdown">
+        <div class="countdown-number">
+            <span id="timer">20</span>
+            <small style="font-size:15px;">sec</small>
+        </div>
+
+        <div class="countdown-text">
+            Please wait while we check your transaction
+        </div>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="pending-message" id="pendingMessage">
+        <h3>Transaction Pending</h3>
+        <p>
+            Your transaction is still being processed.
+            It has not yet been confirmed as successful.
+            Please check your transaction history for updates.
+        </p>
+    </div>
+
+    <a href="{% url 'dashboard' %}" class="home-btn" id="homeBtn">
+        Return to Home Page
+    </a>
+
+    <p class="security-note">
+        🔒 Secure transaction processing
+    </p>
+
+</div>
+
+<script>
+    let remainingTime = 20;
+
+    const timer = document.getElementById('timer');
+    const progressBar = document.getElementById('progressBar');
+    const statusText = document.getElementById('statusText');
+    const processingCard = document.getElementById('processingCard');
+
+    function updateTimer() {
+
+        timer.textContent = remainingTime;
+
+        let progress = ((20 - remainingTime) / 20) * 100;
+
+        progressBar.style.width = progress + '%';
+
+        if (remainingTime <= 0) {
+
+            clearInterval(countdownInterval);
+
+            processingCard.classList.add('completed-state');
+
+            document.getElementById('pageTitle').textContent =
+                'Transaction Pending';
+
+            document.getElementById('description').textContent =
+                'Your transaction is still awaiting confirmation.';
+
+            statusText.textContent = 'PENDING';
+
+            progressBar.style.width = '100%';
+
+            return;
+        }
+
+        remainingTime--;
+    }
+
+    updateTimer();
+
+    const countdownInterval = setInterval(updateTimer, 1000);
+</script>
+
+</body>
+</html>

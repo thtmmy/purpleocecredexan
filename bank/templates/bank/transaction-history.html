@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+{% load static %}
+{%  block content %}
+<html lang="en">
+
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="mpay" />
+  <meta name="keywords" content="mpay" />
+  <meta name="author" content="mpay" />
+  <link rel="manifest" href="{% static 'manifest.json' %}" />
+  <link rel="icon" href="{% static 'assets/images/logo/favicon.png' %}" type="image/x-icon" />
+  <title>DC CREDIT UNION</title>
+  <link rel="apple-touch-icon" href="{% static 'assets/images/logo/favicon.png' %}" />
+  <meta name="theme-color" content="#122636" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="mpay" />
+  <meta name="msapplication-TileImage" content="{% static 'assets/images/logo/favicon.png' %}" />
+  <meta name="msapplication-TileColor" content="#FFFFFF" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  
+  <!--Google font-->
+  <link rel="preconnect" href="https://fonts.googleapis.com/" />
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700;900&amp;display=swap" rel="stylesheet" />
+  
+  <!-- bootstrap css -->
+  <link rel="stylesheet"  type="text/css" href="{% static 'assets/css/vendors/bootstrap.min.css' %}" />
+  
+  <!-- swiper css -->
+  <link rel="stylesheet" type="text/css" href="{% static 'assets/css/vendors/swiper-bundle.min.css' %}" />
+  
+  <!-- Theme css -->
+  <link rel="stylesheet" id="change-link" type="text/css " href="{% static 'assets/css/style.css' %}" />
+  <link rel="stylesheet" type="text/css" href="{% static 'assets/css/vendors/iconsax.css' %}" />
+
+  </head>
+
+<body>
+  <!-- header start -->
+  <header class="section-t-space">
+    <div class="custom-container">
+      <div class="header-panel">
+        <a href="{% url 'dashboard' %}" class="back-btn">
+          <i class="icon" data-feather="arrow-left"></i>
+        </a>
+        <h2>Transaction history</h2>
+
+        <div class="dropdown">
+          <a href="#" class="back-btn" role="button" data-bs-toggle="dropdown">
+            <i class="icon" data-feather="settings"></i>
+          </a>
+
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#">Most recent </a></li>
+            <li><a class="dropdown-item" href="#period" data-bs-toggle="modal">Custom</a></li>
+            <li><a class="dropdown-item" href="#">Last 1 month</a></li>
+            <li><a class="dropdown-item" href="#">Remove all</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- header end -->
+
+
+  {% load static %}
+
+  
+  <style>
+  /* ======================================
+     TRANSACTION HISTORY
+  ====================================== */
+  
+  .history-page {
+      background: #f7f6f9;
+      padding: 30px 0 55px;
+      min-height: 100vh;
+      color: #28232c;
+  }
+  
+  .history-page .custom-container {
+      max-width: 1150px;
+      margin: auto;
+  }
+  
+  /* HEADER */
+  
+  .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+  }
+  
+  .history-header h2 {
+      color: #5f2162;
+      font-size: 25px;
+      font-weight: 800;
+      margin: 0 0 6px;
+  }
+  
+  .history-header p {
+      color: #85808a;
+      font-size: 13px;
+      margin: 0;
+  }
+  
+  .history-count {
+      background: #f0e8f2;
+      color: #5f2162;
+      padding: 9px 15px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+  }
+  
+  /* SUMMARY */
+  
+  .history-summary-main {
+      background: #5f2162;
+      color: white;
+      border-radius: 18px;
+      padding: 25px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+  }
+  
+  .history-summary-main::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border: 35px solid rgba(255,255,255,.07);
+      border-radius: 50%;
+      right: -55px;
+      top: -75px;
+  }
+  
+  .summary-label {
+      font-size: 12px;
+      color: rgba(255,255,255,.75);
+      font-weight: 500;
+  }
+  
+  .summary-total {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 10px 0;
+      position: relative;
+      z-index: 1;
+  }
+  
+  .summary-caption {
+      font-size: 11px;
+      color: rgba(255,255,255,.7);
+  }
+  
+  .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      margin-bottom: 30px;
+  }
+  
+  .summary-card {
+      background: #fff;
+      border: 1px solid #eeeaf0;
+      padding: 17px;
+      border-radius: 14px;
+  }
+  
+  .summary-card .summary-icon {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: #f3edf4;
+      color: #5f2162;
+      margin-bottom: 13px;
+      font-size: 18px;
+  }
+  
+  .summary-card small {
+      display: block;
+      color: #8b858f;
+      font-size: 11px;
+      margin-bottom: 6px;
+  }
+  
+  .summary-card h4 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #302b34;
+      margin: 0;
+      overflow-wrap: anywhere;
+  }
+  
+  /* SECTION HEADER */
+  
+  .history-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      gap: 10px;
+  }
+  
+  .history-section-header h4 {
+      color: #342b37;
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+  }
+  
+  .history-section-header span {
+      font-size: 11px;
+      color: #928b96;
+  }
+  
+  /* TRANSACTION CARD */
+  
+  .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+  }
+  
+  .history-transaction {
+      background: #fff;
+      border: 1px solid #eeeaf0;
+      border-radius: 15px;
+      padding: 17px;
+      transition: .2s ease;
+  }
+  
+  .history-transaction:hover {
+      border-color: #d9c5dc;
+      box-shadow: 0 7px 20px rgba(95,33,98,.06);
+  }
+  
+  .transaction-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+  }
+  
+  .transaction-left {
+      display: flex;
+      gap: 13px;
+      min-width: 0;
+      align-items: center;
+  }
+  
+  .transaction-bank-icon {
+      width: 47px;
+      height: 47px;
+      min-width: 47px;
+      border-radius: 13px;
+      background: #f3edf4;
+      color: #5f2162;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 21px;
+  }
+  
+  .transaction-information {
+      min-width: 0;
+  }
+  
+  .transaction-information h5 {
+      font-size: 14px;
+      font-weight: 800;
+      color: #342b37;
+      margin: 0 0 5px;
+      overflow-wrap: anywhere;
+  }
+  
+  .transaction-information p {
+      font-size: 12px;
+      color: #8b858f;
+      margin: 0 0 5px;
+      overflow-wrap: anywhere;
+  }
+  
+  .transaction-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+  }
+  
+  .transaction-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 20px;
+      letter-spacing: .3px;
+  }
+  
+  .tag-local {
+      color: #5f2162;
+      background: #f0e8f2;
+  }
+  
+  .tag-international {
+      color: #176a8a;
+      background: #e7f5fa;
+  }
+  
+  .tag-demo {
+      color: #8a6410;
+      background: #fff4d3;
+  }
+  
+  .transaction-amount {
+      text-align: right;
+      min-width: 110px;
+  }
+  
+  .transaction-amount h4 {
+      color: #302b34;
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      overflow-wrap: anywhere;
+  }
+  
+  .transaction-status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: capitalize;
+  }
+  
+  .status-completed {
+      background: #e7f6ed;
+      color: #20834b;
+  }
+  
+  .status-pending {
+      background: #fff3d9;
+      color: #a36c0b;
+  }
+  
+  .status-processing {
+      background: #e9f2ff;
+      color: #2864ad;
+  }
+  
+  .status-failed {
+      background: #ffe9e9;
+      color: #c03939;
+  }
+  
+  .status-cancelled {
+      background: #f0edf1;
+      color: #746c78;
+  }
+  
+  .transaction-divider {
+      border-top: 1px solid #f0edf1;
+      margin: 15px 0 11px;
+  }
+  
+  .transaction-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+  }
+  
+  .transaction-bottom span {
+      color: #918a95;
+      font-size: 11px;
+  }
+  
+  .transaction-bottom a {
+      color: #5f2162;
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+  }
+  
+  .transaction-bottom a:hover {
+      color: #8b398f;
+  }
+  
+  /* MODAL */
+  
+  .transaction-modal .modal-content {
+      border: none;
+      border-radius: 18px;
+      overflow: hidden;
+  }
+  
+  .transaction-modal .modal-header {
+      background: #5f2162;
+      color: #fff;
+      padding: 20px;
+      border: none;
+  }
+  
+  .transaction-modal .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+  }
+  
+  .transaction-modal .modal-body {
+      padding: 20px;
+      background: #fff;
+  }
+  
+  .modal-amount-box {
+      text-align: center;
+      padding: 20px 10px;
+      background: #f8f4f9;
+      border-radius: 13px;
+      margin-bottom: 20px;
+  }
+  
+  .modal-amount-box small {
+      color: #8b858f;
+      font-size: 11px;
+  }
+  
+  .modal-amount-box h2 {
+      color: #5f2162;
+      font-size: 25px;
+      font-weight: 800;
+      margin: 8px 0 12px;
+      overflow-wrap: anywhere;
+  }
+  
+  .modal-detail-heading {
+      font-size: 12px;
+      font-weight: 800;
+      color: #5f2162;
+      margin: 18px 0 5px;
+  }
+  
+  .modal-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0edf1;
+  }
+  
+  .modal-detail-row span {
+      color: #89828d;
+      font-size: 11px;
+  }
+  
+  .modal-detail-row strong {
+      color: #342b37;
+      font-size: 11px;
+      text-align: right;
+      overflow-wrap: anywhere;
+      max-width: 60%;
+  }
+  
+  /* EMPTY STATE */
+  
+  .history-empty {
+      background: #fff;
+      border: 1px dashed #ded5e1;
+      border-radius: 17px;
+      padding: 45px 20px;
+      text-align: center;
+  }
+  
+  .history-empty-icon {
+      width: 65px;
+      height: 65px;
+      background: #f3edf4;
+      color: #5f2162;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 27px;
+      margin: 0 auto 15px;
+  }
+  
+  .history-empty h4 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #342b37;
+  }
+  
+  .history-empty p {
+      font-size: 12px;
+      color: #89828d;
+      max-width: 350px;
+      margin: 8px auto 18px;
+  }
+  
+  .history-empty .theme-btn {
+      background: #5f2162;
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 20px;
+      font-size: 12px;
+      font-weight: 700;
+  }
+  
+  /* RESPONSIVE */
+  
+  @media(max-width: 767px) {
+      .history-page {
+          padding-top: 20px;
+      }
+  
+      .history-header h2 {
+          font-size: 21px;
+      }
+  
+      .summary-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+      }
+  
+      .summary-card {
+          padding: 13px;
+      }
+  
+      .summary-card h4 {
+          font-size: 14px;
+      }
+  
+      .summary-total {
+          font-size: 25px;
+      }
+  
+      .history-transaction {
+          padding: 13px;
+      }
+  
+      .transaction-top {
+          gap: 8px;
+      }
+  
+      .transaction-left {
+          gap: 9px;
+      }
+  
+      .transaction-bank-icon {
+          width: 39px;
+          height: 39px;
+          min-width: 39px;
+          font-size: 18px;
+      }
+  
+      .transaction-information h5 {
+          font-size: 12px;
+      }
+  
+      .transaction-information p {
+          font-size: 10px;
+      }
+  
+      .transaction-amount {
+          min-width: 85px;
+      }
+  
+      .transaction-amount h4 {
+          font-size: 13px;
+      }
+  
+      .transaction-status {
+          font-size: 8px;
+          padding: 4px 7px;
+      }
+  }
+  
+  @media(max-width: 380px) {
+      .transaction-top {
+          flex-wrap: wrap;
+      }
+  
+      .transaction-amount {
+          margin-left: 48px;
+          text-align: left;
+      }
+  }
+  </style>
+  
+  
+  <section class="history-page">
+  <div class="custom-container">
+  
+      <!-- PAGE HEADER -->
+      <div class="history-header">
+          <div>
+              <h2>Transaction History</h2>
+              <p>View and manage your account activity</p>
+          </div>
+  
+          <span class="history-count">
+              {{ transfers|length }} Transactions
+          </span>
+      </div>
+  
+  
+      <!-- MAIN SUMMARY -->
+      <div class="history-summary-main">
+          <div class="summary-label">
+              Actual Bank Transfers
+          </div>
+  
+          <h3 class="summary-total">
+              {{ request.user.deposit.currency|default:"$" }}{{ total_transferred|floatformat:2 }}
+          </h3>
+  
+          <div class="summary-caption">
+              Combined local and international transfer amounts
+          </div>
+      </div>
+  
+  
+      <!-- SUMMARY CARDS -->
+
+  
+  
+      <!-- TRANSACTION LIST HEADER -->
+      <div class="history-section-header">
+          <h4>All Transactions</h4>
+          <span>Sorted by latest date</span>
+      </div>
+  
+  
+      <!-- TRANSACTION LIST -->
+      <div class="history-list">
+  
+          {% for transaction in transfers %}
+  
+          {% with modal_id=transaction.reference|default:forloop.counter %}
+  
+          <div class="history-transaction">
+  
+              <!-- TRANSACTION TOP -->
+              <div class="transaction-top">
+  
+                  <div class="transaction-left">
+  
+                      <div class="transaction-bank-icon">
+                          <i class="iconsax" data-icon="bank"></i>
+                      </div>
+  
+                      <div class="transaction-information">
+  
+                          <h5>
+                              {{ transaction.bank_name|default:"Bank Transfer" }}
+                          </h5>
+  
+                          <p>
+                              {{ transaction.account_name|default:transaction.name|default:"Account Holder" }}
+                          </p>
+  
+                          <p>
+                              {% if transaction.transaction_source == 'demo' %}
+                                  {{ transaction.bank_country|default:"Demo banking record" }}
+                              {% elif transaction.recipient_country %}
+                                  {{ transaction.recipient_country }}
+                              {% else %}
+                                  Domestic bank transfer
+                              {% endif %}
+                          </p>
+  
+                          <div class="transaction-tags">
+  
+                              {% if transaction.transaction_source == 'demo' %}
+  
+                                  <span class="transaction-tag tag-demo">
+                                    INTERNATIONAL
+                                  </span>
+  
+                              {% elif transaction.transaction_source == 'international' %}
+  
+                                  <span class="transaction-tag tag-international">
+                                      INTERNATIONAL
+                                  </span>
+  
+                              {% else %}
+  
+                                  <span class="transaction-tag tag-local">
+                                      LOCAL TRANSFER
+                                  </span>
+  
+                              {% endif %}
+  
+                          </div>
+  
+                      </div>
+  
+                  </div>
+  
+  
+                  <!-- AMOUNT AND STATUS -->
+                  <div class="transaction-amount">
+  
+                      <h4>
+                          {% if transaction.currency %}
+                              {{ transaction.currency }}
+                          {% else %}
+                              {{ request.user.deposit.currency|default:"$" }}
+                          {% endif %}
+  
+                          {% if transaction.transaction_source == 'demo' and transaction.direction == 'Debit' %}
+                              -
+                          {% endif %}
+  
+                          {{ transaction.amount|floatformat:2 }}
+                      </h4>
+  
+  
+                      {% if transaction.status == 'Completed' %}
+  
+                          <span class="transaction-status status-completed">
+                              Completed
+                          </span>
+  
+                      {% elif transaction.status == 'Pending' %}
+  
+                          <span class="transaction-status status-pending">
+                              Pending
+                          </span>
+  
+                      {% elif transaction.status == 'Processing' %}
+  
+                          <span class="transaction-status status-processing">
+                              Processing
+                          </span>
+  
+                      {% elif transaction.status == 'Failed' %}
+  
+                          <span class="transaction-status status-failed">
+                              Failed
+                          </span>
+  
+                      {% else %}
+  
+                          <span class="transaction-status status-cancelled">
+                              {{ transaction.status|default:"Unknown" }}
+                          </span>
+  
+                      {% endif %}
+  
+                  </div>
+  
+              </div>
+  
+  
+              <div class="transaction-divider"></div>
+  
+  
+              <!-- TRANSACTION FOOTER -->
+              <div class="transaction-bottom">
+  
+                  <span>
+                      <i class="iconsax" data-icon="calendar-1"></i>
+  
+                      {% if transaction.transaction_source == 'demo' %}
+                          {{ transaction.transaction_date|date:"M d, Y" }}
+                      {% else %}
+                          {{ transaction.created_at|date:"M d, Y" }}
+                      {% endif %}
+                  </span>
+  
+                  <a href="#transaction-detail-{{ modal_id }}"
+                     data-bs-toggle="modal">
+                      View Details →
+                  </a>
+  
+              </div>
+  
+          </div>
+  
+  
+          <!-- TRANSACTION DETAIL MODAL -->
+          <div class="modal fade transaction-modal"
+               id="transaction-detail-{{ modal_id }}"
+               tabindex="-1"
+               aria-hidden="true">
+  
+              <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+  
+                  <div class="modal-content">
+  
+                      <div class="modal-header">
+  
+                          <h5 class="modal-title">
+                              Transaction Details
+                          </h5>
+  
+                          <button type="button"
+                                  class="btn-close btn-close-white"
+                                  data-bs-dismiss="modal"
+                                  aria-label="Close">
+                          </button>
+  
+                      </div>
+  
+  
+                      <div class="modal-body">
+  
+                          <!-- AMOUNT -->
+                          <div class="modal-amount-box">
+  
+                              <small>Transaction Amount</small>
+  
+                              <h2>
+                                  {% if transaction.currency %}
+                                      {{ transaction.currency }}
+                                  {% else %}
+                                      {{ request.user.deposit.currency|default:"$" }}
+                                  {% endif %}
+  
+                                  {{ transaction.amount|floatformat:2 }}
+                              </h2>
+  
+                              <span class="transaction-status
+                                  {% if transaction.status == 'Completed' %}status-completed
+                                  {% elif transaction.status == 'Pending' %}status-pending
+                                  {% elif transaction.status == 'Processing' %}status-processing
+                                  {% elif transaction.status == 'Failed' %}status-failed
+                                  {% else %}status-cancelled{% endif %}">
+  
+                                  {{ transaction.status|default:"Unknown" }}
+  
+                              </span>
+  
+                              {% if transaction.transaction_source == 'demo' %}
+                                  <div style="margin-top:10px;">
+                                      <span class="transaction-tag tag-demo">
+                                          FICTIONAL DEMO TRANSACTION
+                                      </span>
+                                  </div>
+                              {% endif %}
+  
+                          </div>
+  
+  
+                          <!-- GENERAL INFORMATION -->
+                          <div class="modal-detail-heading">
+                              GENERAL INFORMATION
+                          </div>
+  
+                          <div class="modal-detail-row">
+                              <span>Bank Name</span>
+                              <strong>{{ transaction.bank_name|default:"Not provided" }}</strong>
+                          </div>
+  
+                          <div class="modal-detail-row">
+                              <span>Account Name</span>
+                              <strong>
+                                  {{ transaction.account_name|default:transaction.name|default:"Not provided" }}
+                              </strong>
+                          </div>
+  
+                          <div class="modal-detail-row">
+                              <span>Account Number</span>
+                              <strong>
+                                  {% if transaction.account_number %}
+                                      {{ transaction.account_number }}
+                                  {% else %}
+                                      Not provided
+                                  {% endif %}
+                              </strong>
+                          </div>
+  
+  
+                          <!-- TRANSFER INFORMATION -->
+                          <div class="modal-detail-heading">
+                              TRANSFER INFORMATION
+                          </div>
+  
+                          <div class="modal-detail-row">
+                              <span>Transfer Type</span>
+                              <strong>
+                                  {{ transaction.get_transfer_type_display|default:transaction.transfer_type|default:"Bank Transfer" }}
+                              </strong>
+                          </div>
+  
+                          <div class="modal-detail-row">
+                              <span>Account Type</span>
+                              <strong>
+                                  {{ transaction.get_account_type_display|default:transaction.account_type|default:"Not provided" }}
+                              </strong>
+                          </div>
+  
+  
+                          {% if transaction.transaction_source == 'demo' %}
+  
+                              <div class="modal-detail-row">
+                                  <span>Bank Country</span>
+                                  <strong>{{ transaction.bank_country|default:"Not provided" }}</strong>
+                              </div>
+  
+                              <div class="modal-detail-row">
+                                  <span>Routing Identifier</span>
+                                  <strong>{{ transaction.routing_number|default:"Not provided" }}</strong>
+                              </div>
+  
+                              <div class="modal-detail-row">
+                                  <span>IBAN Identifier</span>
+                                  <strong>{{ transaction.iban|default:"Not provided" }}</strong>
+                              </div>
+  
+                          {% elif transaction.transaction_source == 'international' %}
+  
+                              <div class="modal-detail-row">
+                                  <span>Recipient Country</span>
+                                  <strong>{{ transaction.recipient_country|default:"Not provided" }}</strong>
+                              </div>
+  
+                              <div class="modal-detail-row">
+                                  <span>Bank Address</span>
+                                  <strong>{{ transaction.bank_address|default:"Not provided" }}</strong>
+                              </div>
+  
+                              <div class="modal-detail-row">
+                                  <span>IBAN</span>
+                                  <strong>{{ transaction.iban|default:"Not provided" }}</strong>
+                              </div>
+  
+                              <div class="modal-detail-row">
+                                  <span>SWIFT/BIC</span>
+                                  <strong>{{ transaction.swift_code|default:"Not provided" }}</strong>
+                              </div>
+  
+                              <div class="modal-detail-row">
+                                  <span>Receiving Currency</span>
+                                  <strong>{{ transaction.recipient_currency|default:"Not provided" }}</strong>
+                              </div>
+  
+                              <div class="modal-detail-row">
+                                  <span>Exchange Rate</span>
+                                  <strong>{{ transaction.exchange_rate|default:"Not provided" }}</strong>
+                              </div>
+  
+                              <div class="modal-detail-row">
+                                  <span>Converted Amount</span>
+                                  <strong>
+                                      {{ transaction.recipient_currency }}
+                                      {{ transaction.converted_amount|floatformat:2 }}
+                                  </strong>
+                              </div>
+  
+                          {% else %}
+  
+                              <div class="modal-detail-row">
+                                  <span>Routing Number</span>
+                                  <strong>{{ transaction.routing_number|default:"Not provided" }}</strong>
+                              </div>
+  
+                          {% endif %}
+  
+  
+                          <!-- PAYMENT INFORMATION -->
+                          <div class="modal-detail-heading">
+                              PAYMENT INFORMATION
+                          </div>
+  
+                          <div class="modal-detail-row">
+                              <span>Transfer Charge</span>
+                              <strong>
+                                  {{ transaction.currency|default:request.user.deposit.currency|default:"$" }}
+                                  {{ transaction.charge|default:"0.00"|floatformat:2 }}
+                              </strong>
+                          </div>
+  
+                          <div class="modal-detail-row">
+                              <span>Total Amount</span>
+                              <strong>
+                                  {{ transaction.currency|default:request.user.deposit.currency|default:"$" }}
+                                  {{ transaction.total_amount|default:transaction.amount|floatformat:2 }}
+                              </strong>
+                          </div>
+  
+                          <div class="modal-detail-row">
+                              <span>Reference</span>
+                              <strong>{{ transaction.reference|default:"Not provided" }}</strong>
+                          </div>
+  
+  
+                          <!-- CORRECT DATE -->
+                          <div class="modal-detail-heading">
+                              TRANSACTION DATE
+                          </div>
+  
+                          <div class="modal-detail-row">
+                              <span>Date</span>
+  
+                              <strong>
+                                  {% if transaction.transaction_source == 'demo' %}
+                                      {{ transaction.transaction_date|date:"M d, Y" }}
+                                  {% else %}
+                                      {{ transaction.created_at|date:"M d, Y H:i" }}
+                                  {% endif %}
+                              </strong>
+                          </div>
+  
+  
+                          {% if transaction.purpose %}
+  
+                              <div class="modal-detail-row">
+                                  <span>Purpose</span>
+                                  <strong>{{ transaction.purpose }}</strong>
+                              </div>
+  
+                          {% endif %}
+  
+                      </div>
+  
+                  </div>
+  
+              </div>
+  
+          </div>
+  
+          {% endwith %}
+  
+          {% empty %}
+  
+          <!-- EMPTY STATE -->
+          <div class="history-empty">
+  
+              <div class="history-empty-icon">
+                  <i class="iconsax" data-icon="receipt"></i>
+              </div>
+  
+              <h4>No Transactions Yet</h4>
+  
+              <p>
+                  Your local, international and demo transaction
+                  records will appear here.
+              </p>
+  
+              <a href="{% url 'transfer' %}" class="btn theme-btn">
+                  Make a Transfer
+              </a>
+  
+          </div>
+  
+          {% endfor %}
+  
+      </div>
+  
+  </div>
+  </section>
+  
+  {% endblock %}
+  <!-- Smartsupp Live Chat script -->
+<script type="text/javascript">
+  var _smartsupp = _smartsupp || {};
+  _smartsupp.key = '416c985535d6ff5260a46c5f11586731b6de37e0';
+  window.smartsupp||(function(d) {
+    var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+    s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+    c.type='text/javascript';c.charset='utf-8';c.async=true;
+    c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+  })(document);
+  </script>
+  <noscript>Powered by <a href="https://www.smartsupp.com" target="_blank">Smartsupp</a></noscript>
+  <script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+  <script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>  
+
+  <!-- feather js -->
+  <script src="{% static 'assets/js/feather.min.js' %}"></script>
+  <script src="{% static 'assets/js/custom-feather.js' %}"></script>
+
+  <!-- bootstrap js -->
+  <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+
+  <!-- script js -->
+  <script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+
+
+</html>

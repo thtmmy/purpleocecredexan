@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+{% load static %}
+{%  block content %}
+<html lang="en">
+
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="mpay" />
+  <meta name="keywords" content="mpay" />
+  <meta name="author" content="mpay" />
+  <link rel="manifest" href="{% static 'manifest.json' %}" />
+  <link rel="icon" href="{% static 'assets/images/logo/favicon.png' %}" type="image/x-icon" />
+  <title>DC CREDIT UNION</title>
+  <link rel="apple-touch-icon" href="{% static 'assets/images/logo/favicon.png' %}" />
+  <meta name="theme-color" content="#122636" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="mpay" />
+  <meta name="msapplication-TileImage" content="{% static 'assets/images/logo/favicon.png' %}" />
+  <meta name="msapplication-TileColor" content="#FFFFFF" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  
+  <!--Google font-->
+  <link rel="preconnect" href="https://fonts.googleapis.com/" />
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700;900&amp;display=swap" rel="stylesheet" />
+  
+  <!-- bootstrap css -->
+  <link rel="stylesheet"  type="text/css" href="{% static 'assets/css/vendors/bootstrap.min.css' %}" />
+  
+  <!-- swiper css -->
+  <link rel="stylesheet" type="text/css" href="{% static 'assets/css/vendors/swiper-bundle.min.css' %}" />
+  
+  <!-- Theme css -->
+  <link rel="stylesheet" id="change-link" type="text/css " href="{% static 'assets/css/style.css' %}" />
+  </head>
+
+<body>
+  <!-- header start -->
+  <header class="section-t-space">
+    <div class="custom-container">
+      <div class="header-panel">
+        <a href="{% url 'dashboard' %}" class="back-btn">
+          <i class="icon" data-feather="arrow-left"></i>
+        </a>
+        <h2>Withdraw</h2>
+      </div>
+    </div>
+  </header>
+  <!-- header end -->
+
+
+  {% load static %}
+
+  <!-- International Withdraw section starts -->
+  <section class="section-b-space">
+      <div class="custom-container">
+  
+          <div class="title">
+              <h2>Withdraw from</h2>
+          </div>
+  
+          <ul class="select-bank">
+              <li>
+                  <div class="balance-box active">
+                      <input class="form-check-input" type="radio" name="flexRadio" checked />
+  
+                      <img class="img-fluid balance-box-img active"
+                          src="{% static 'assets/images/svg/balance-box-bg-active.svg' %}"
+                          alt="balance-box" />
+  
+                      <img class="img-fluid balance-box-img unactive"
+                          src="{% static 'assets/images/svg/balance-box-bg.svg' %}"
+                          alt="balance-box" />
+  
+                      <div class="balance-content">
+                          <h6>Available Balance</h6>
+                          <h3>{{ request.user.deposit.currency }}{{ request.user.deposit.main_balance }}</h3>
+                          <h5>{{ request.user.accountnumber.account_number }}</h5>
+                      </div>
+                  </div>
+              </li>
+          </ul>
+  
+          <div class="title mt-4">
+              <h2>International withdrawal details</h2>
+          </div>
+  
+          <form class="auth-form p-0"
+                action="{% url 'withdraw' %}"
+                method="POST">
+  
+              {% csrf_token %}
+  
+              <div class="form-group">
+                  <label>Account Name</label>
+                  <input type="text" name="account_name" class="form-control"
+                         placeholder="Enter account holder name" required>
+              </div>
+  
+              <div class="form-group">
+                  <label>Recipient Country</label>
+                  <input type="text" name="recipient_country" class="form-control"
+                         placeholder="Enter recipient country" required>
+              </div>
+  
+              <div class="form-group">
+                  <label>Bank Name</label>
+                  <input type="text" name="bank_name" class="form-control"
+                         placeholder="Enter bank name" required>
+              </div>
+  
+              <div class="form-group">
+                  <label>Bank Address</label>
+                  <input type="text" name="bank_address" class="form-control"
+                         placeholder="Enter bank address">
+              </div>
+  
+              <div class="form-group">
+                  <label>Account Number</label>
+                  <input type="text" name="account_number" class="form-control"
+                         placeholder="Enter account number" required>
+              </div>
+  
+              <div class="form-group">
+                  <label>IBAN</label>
+                  <input type="text" name="iban" class="form-control"
+                         placeholder="Enter IBAN (if applicable)">
+              </div>
+  
+              <div class="form-group">
+                  <label>SWIFT / BIC Code</label>
+                  <input type="text" name="swift_code" class="form-control"
+                         placeholder="Enter SWIFT/BIC code" required>
+              </div>
+  
+              <div class="form-group">
+                  <label>Routing Number (if applicable)</label>
+                  <input type="text" name="routing_number" class="form-control"
+                         placeholder="Enter routing number">
+              </div>
+  
+              <div class="form-group">
+                  <label>Account Type</label>
+                  <select name="account_type" class="form-control" required>
+                      <option value="">Select account type</option>
+                      <option value="Checking">Checking Account</option>
+                      <option value="Savings">Savings Account</option>
+                      <option value="Business">Business Account</option>
+                  </select>
+              </div>
+  
+              <div class="form-group">
+                  <label>Transfer Type</label>
+                  <select name="transfer_type" class="form-control" required>
+                      <option value="">Select transfer type</option>
+                      <option value="SWIFT">SWIFT Transfer</option>
+                      <option value="Wire">International Wire Transfer</option>
+                  </select>
+              </div>
+  
+              <div class="form-group">
+                  <label>Intermediary Bank Name (Optional)</label>
+                  <input type="text" name="intermediary_bank_name" class="form-control"
+                         placeholder="Enter intermediary bank name">
+              </div>
+  
+              <div class="form-group">
+                  <label>Intermediary SWIFT Code (Optional)</label>
+                  <input type="text" name="intermediary_swift_code" class="form-control"
+                         placeholder="Enter intermediary SWIFT code">
+              </div>
+  
+              <div class="form-group">
+                  <label>Withdrawal Amount</label>
+                  <input type="number" name="amount" class="form-control"
+                         placeholder="Enter amount" min="0.01" step="0.01" required>
+              </div>
+  
+              <div class="form-group">
+                  <label>Sending Currency</label>
+                  <select name="currency" class="form-control" required>
+                      <option value="USD">USD - US Dollar</option>
+                      <option value="EUR">EUR - Euro</option>
+                      <option value="GBP">GBP - British Pound</option>
+                      <option value="CAD">CAD - Canadian Dollar</option>
+                      <option value="AUD">AUD - Australian Dollar</option>
+                      <option value="CHF">CHF - Swiss Franc</option>
+                  </select>
+              </div>
+  
+              <div class="form-group">
+                  <label>Receiving Currency</label>
+                  <select name="recipient_currency" class="form-control" required>
+                      <option value="USD">USD - US Dollar</option>
+                      <option value="EUR">EUR - Euro</option>
+                      <option value="GBP">GBP - British Pound</option>
+                      <option value="CAD">CAD - Canadian Dollar</option>
+                      <option value="AUD">AUD - Australian Dollar</option>
+                      <option value="CHF">CHF - Swiss Franc</option>
+                  </select>
+              </div>
+  
+              <div class="form-group">
+                  <label>Purpose of Withdrawal</label>
+                  <textarea name="purpose" class="form-control"
+                            placeholder="Enter purpose of withdrawal"></textarea>
+              </div>
+  
+              <button type="submit" class="btn theme-btn w-100">
+                  Submit International Withdrawal
+              </button>
+  
+          </form>
+  
+      </div>
+  </section>
+  <!-- International Withdraw section ends -->
+  
+  <!-- successful transfer modal start -->
+  <div class="modal successful-modal fade" id="done" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title">Successfully Transfer</h2>
+        </div>
+        <div class="modal-body">
+          <div class="done-img">
+            <img class="img-fluid" src="{% static 'assets/images/svg/done.svg' %}" alt="done" />
+          </div>
+          <h2>$49.85</h2>
+          <h3>Money has been successfully withdraw from **63 to **47</h3>
+          <a href="{% url 'dashboard' %}" class="btn theme-btn successfully w-100">Back to home</a>
+        </div>
+        <button type="button" class="btn close-btn" data-bs-dismiss="modal">
+          <i class="icon" data-feather="x"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- successful transfer modal end -->
+<!-- Smartsupp Live Chat script -->
+<script type="text/javascript">
+  var _smartsupp = _smartsupp || {};
+  _smartsupp.key = '416c985535d6ff5260a46c5f11586731b6de37e0';
+  window.smartsupp||(function(d) {
+    var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+    s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+    c.type='text/javascript';c.charset='utf-8';c.async=true;
+    c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+  })(document);
+  </script>
+  <noscript>Powered by <a href="https://www.smartsupp.com" target="_blank">Smartsupp</a></noscript>
+  <script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+  <script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>  
+  <!-- feather js -->
+  <script src="{% static 'assets/js/feather.min.js' %}"></script>
+  <script src="{% static 'assets/js/custom-feather.js' %}"></script>
+
+  <!-- bootstrap js -->
+  <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+
+  <!-- script js -->
+  <script src="{% static 'assets/js/script.js' %}"></script>
+</body>
+{%  endblock content %}
+
+</html>

@@ -1,0 +1,403 @@
+ 
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Transaction Generator</title>
+
+    <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+
+    <style>
+        :root {
+            --primary: #5f2162;
+            --primary-dark: #48184b;
+            --gold: #fed034;
+            --background: #f7f6f8;
+            --text: #29232c;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .generator-wrapper {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 15px;
+        }
+
+        .generator-header {
+            background: var(--primary);
+            color: white;
+            padding: 30px;
+            border-radius: 18px 18px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generator-header h3 {
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .generator-header p {
+            color: rgba(255,255,255,.8);
+            margin-bottom: 0;
+            font-size: 13px;
+        }
+
+        .header-icon {
+            position: absolute;
+            right: 28px;
+            top: 25px;
+            width: 55px;
+            height: 55px;
+            border-radius: 15px;
+            background: var(--gold);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+        }
+
+        .generator-card {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 8px 30px rgba(45,20,50,.06);
+        }
+
+        .section-heading {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee9ef;
+        }
+
+        .generator-card label {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+            color: #39313b;
+        }
+
+        .generator-card .form-control,
+        .generator-card .form-select {
+            min-height: 48px;
+            border: 1px solid #e7e0e9;
+            border-radius: 9px;
+            background-color: #fff;
+            font-size: 13px;
+            padding: 12px 14px;
+            box-shadow: none;
+        }
+
+        .generator-card .form-control:focus,
+        .generator-card .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(95,33,98,.08);
+        }
+
+        .amount-note {
+            font-size: 11px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        .generator-note {
+            background: #fff9e5;
+            border: 1px solid #f8e6a3;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 12px;
+            color: #745b00;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .generator-note strong {
+            color: #5f2162;
+        }
+
+        .monthly-box {
+            background: #faf8fb;
+            border: 1px solid #eee6ef;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .monthly-box input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .monthly-box label {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .monthly-box small {
+            display: block;
+            color: #888;
+            font-size: 11px;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 14px;
+            transition: .3s;
+            margin-top: 25px;
+        }
+
+        .generate-btn:hover {
+            background: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .generate-btn span {
+            color: var(--gold);
+        }
+
+        .back-link {
+            display: inline-block;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 13px;
+            text-decoration: none;
+            margin-bottom: 18px;
+        }
+
+        .back-link:hover {
+            color: var(--primary-dark);
+        }
+
+        @media(max-width: 576px) {
+            .generator-wrapper {
+                margin: 15px auto;
+                padding: 10px;
+            }
+
+            .generator-header,
+            .generator-card {
+                padding: 22px;
+            }
+
+            .header-icon {
+                width: 42px;
+                height: 42px;
+                font-size: 19px;
+                right: 18px;
+                top: 22px;
+            }
+
+            .generator-header h3 {
+                font-size: 20px;
+                max-width: 75%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="generator-wrapper">
+
+    <a href="javascript:history.back()" class="back-link">
+        &#8592; Back
+    </a>
+
+    <div class="generator-header">
+
+        <div class="header-icon">
+            <i class="fa fa-exchange"></i>
+        </div>
+
+        <h3>Transaction Generator</h3>
+
+        <p>Generate and organize sample banking transactions.</p>
+
+    </div>
+
+    <div class="generator-card">
+
+        <div class="generator-note">
+            <strong>Demo Transaction Generator</strong><br>
+            Generated records are sample data only. They are kept
+            separate from actual bank transfers and must not be
+            presented as verified financial activity.
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <h6 class="section-heading">TRANSACTION SETTINGS</h6>
+
+            <div class="mb-4">
+                <label>Number of transactions</label>
+                <input
+                    type="number"
+                    name="count"
+                    class="form-control"
+                    min="1"
+                    max="1000"
+                    value="100"
+                    required
+                >
+            </div>
+
+            <h6 class="section-heading">AMOUNT RANGE</h6>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label>Minimum amount ($)</label>
+                    <input
+                        type="number"
+                        name="minimum"
+                        class="form-control"
+                        min="100"
+                        max="100000"
+                        step="0.01"
+                        value="100"
+                        required
+                    >
+                    <div class="amount-note">Minimum allowed: $100</div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Maximum amount ($)</label>
+                    <input
+                        type="number"
+                        name="maximum"
+                        class="form-control"
+                        min="100"
+                        max="100000"
+                        step="0.01"
+                        value="100000"
+                        required
+                    >
+                    <div class="amount-note">Maximum allowed: $100,000</div>
+                </div>
+
+            </div>
+
+            <h6 class="section-heading mt-3">TRANSACTION PERIOD</h6>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label>Start date</label>
+                    <input
+                        type="date"
+                        name="start_date"
+                        class="form-control"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>End date</label>
+                    <input
+                        type="date"
+                        name="end_date"
+                        class="form-control"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <h6 class="section-heading mt-3">DISPLAY SETTINGS</h6>
+
+            <div class="mb-4">
+                <label>Transaction amount sorting</label>
+
+                <select name="sort_order" class="form-select">
+                    <option value="highest">
+                        Highest amount to lowest
+                    </option>
+
+                    <option value="lowest">
+                        Lowest amount to highest
+                    </option>
+                </select>
+            </div>
+
+            <div class="monthly-box">
+
+                <input
+                    type="checkbox"
+                    name="monthly_bills"
+                    id="monthly_bills"
+                    checked
+                >
+
+                <label for="monthly_bills">
+                    Generate monthly recurring bills
+
+                    <small>
+                        Include sample utility, internet, mobile and
+                        subscription bills for each selected month.
+                    </small>
+                </label>
+
+            </div>
+
+            <button type="submit" class="generate-btn">
+                Generate <span>Demo</span> Transactions
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+<!-- Smartsupp Live Chat script -->
+<script type="text/javascript">
+    var _smartsupp = _smartsupp || {};
+    _smartsupp.key = '416c985535d6ff5260a46c5f11586731b6de37e0';
+    window.smartsupp||(function(d) {
+      var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+      s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+      c.type='text/javascript';c.charset='utf-8';c.async=true;
+      c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+    })(document);
+    </script>
+    <noscript>Powered by <a href="https://www.smartsupp.com" target="_blank">Smartsupp</a></noscript>
+    <div class="gtranslate_wrapper"></div>
+    <script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+    <script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>  
+<script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+
+</body>
+</html>

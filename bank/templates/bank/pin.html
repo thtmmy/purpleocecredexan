@@ -1,0 +1,378 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Secure PIN Verification</title>
+
+    <link rel="shortcut icon" href="{% static 'images/favicon.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #5f2162;
+            --gold: #fed034;
+            --background: #ffffff;
+            --text: #252525;
+            --muted: #777777;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: var(--background);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .pin-container {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border: 1px solid #eeeeee;
+            border-radius: 22px;
+            padding: 35px 28px;
+            box-shadow: 0 15px 45px rgba(95, 33, 98, 0.10);
+            text-align: center;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 35px;
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .security-icon {
+            width: 76px;
+            height: 76px;
+            border-radius: 23px;
+            background: rgba(95,33,98,.08);
+            border: 1px solid rgba(95,33,98,.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto auto 23px;
+            font-size: 34px;
+        }
+
+        .pin-container h1 {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 11px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 19px;
+            margin: 30px 0;
+        }
+
+        .pin-dot {
+            width: 17px;
+            height: 17px;
+            border: 2px solid var(--primary);
+            background: #ffffff;
+            border-radius: 50%;
+            transition: .2s ease;
+        }
+
+        .pin-dot.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(254,208,52,.4);
+            transform: scale(1.12);
+        }
+
+        .pin-dot.error {
+            border-color: #dc3545;
+            background: #dc3545;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+            margin-top: 30px;
+        }
+
+        .key {
+            height: 62px;
+            border: 1px solid #eeeeee;
+            border-radius: 15px;
+            background: #ffffff;
+            color: var(--primary);
+            font-size: 21px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s ease;
+            font-family: inherit;
+        }
+
+        .key:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .key:active {
+            transform: scale(.94);
+        }
+
+        .key.action {
+            font-size: 13px;
+            color: var(--primary);
+            background: #fff9e5;
+            border-color: #f5e4a5;
+        }
+
+        .key.action:hover {
+            background: var(--gold);
+            color: var(--primary);
+        }
+
+        .key.zero {
+            grid-column: 2;
+        }
+
+        .verify-btn {
+            width: 100%;
+            border: none;
+            border-radius: 13px;
+            padding: 17px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 25px;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .verify-btn:hover {
+            background: #451849;
+        }
+
+        .verify-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .secure-note {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 25px;
+            line-height: 1.6;
+        }
+
+        .cancel-link {
+            display: inline-block;
+            color: var(--primary);
+            font-size: 12px;
+            text-decoration: none;
+            margin-top: 22px;
+            font-weight: 600;
+        }
+
+        .cancel-link:hover {
+            color: #451849;
+            text-decoration: underline;
+        }
+
+        @media(max-width: 380px) {
+            .pin-container {
+                padding: 28px 20px;
+            }
+
+            .key {
+                height: 56px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="pin-container">
+
+    <div class="brand">
+        YOUR <span>BANK</span>
+    </div>
+
+    <div class="security-icon">
+        🔐
+    </div>
+
+    <h1>Security Verification</h1>
+
+    <p class="subtitle">
+        Enter your four-digit transaction PIN
+        to authorize this transaction.
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="error-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="{% url 'pin' %}" id="pinForm">
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="entered_pin"
+            id="enteredPin"
+        >
+
+        <div class="pin-dots">
+            <div class="pin-dot"></div>
+            <div class="pin-dot"></div>
+            <div class="pin-dot"></div>
+            <div class="pin-dot"></div>
+        </div>
+
+        <div class="keypad">
+
+            <button type="button" class="key" data-number="1">1</button>
+            <button type="button" class="key" data-number="2">2</button>
+            <button type="button" class="key" data-number="3">3</button>
+
+            <button type="button" class="key" data-number="4">4</button>
+            <button type="button" class="key" data-number="5">5</button>
+            <button type="button" class="key" data-number="6">6</button>
+
+            <button type="button" class="key" data-number="7">7</button>
+            <button type="button" class="key" data-number="8">8</button>
+            <button type="button" class="key" data-number="9">9</button>
+
+            <button type="button" class="key action" id="clearPin">CLEAR</button>
+            <button type="button" class="key zero" data-number="0">0</button>
+            <button type="button" class="key action" id="deletePin">⌫</button>
+
+        </div>
+
+        <button type="submit" class="verify-btn" id="verifyBtn" disabled>
+            Verify PIN
+        </button>
+
+    </form>
+
+    <p class="secure-note">
+        🔒 Your transaction is protected by secure PIN verification.
+    </p>
+
+    <a href="{% url 'dashboard' %}" class="cancel-link">
+        Cancel and return to dashboard
+    </a>
+
+</div>
+
+<script>
+    const pin = [];
+    const dots = document.querySelectorAll('.pin-dot');
+    const hiddenInput = document.getElementById('enteredPin');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const form = document.getElementById('pinForm');
+
+    function updateDisplay() {
+        dots.forEach((dot, index) => {
+            dot.classList.toggle('active', index < pin.length);
+            dot.classList.remove('error');
+        });
+
+        hiddenInput.value = pin.join('');
+
+        verifyBtn.disabled = pin.length !== 4;
+    }
+
+    document.querySelectorAll('[data-number]').forEach(button => {
+        button.addEventListener('click', () => {
+            if (pin.length < 4) {
+                pin.push(button.dataset.number);
+                updateDisplay();
+            }
+        });
+    });
+
+    document.getElementById('deletePin').addEventListener('click', () => {
+        pin.pop();
+        updateDisplay();
+    });
+
+    document.getElementById('clearPin').addEventListener('click', () => {
+        pin.length = 0;
+        updateDisplay();
+    });
+
+    document.addEventListener('keydown', event => {
+        if (/^[0-9]$/.test(event.key) && pin.length < 4) {
+            pin.push(event.key);
+            updateDisplay();
+        }
+
+        if (event.key === 'Backspace') {
+            pin.pop();
+            updateDisplay();
+        }
+    });
+
+    form.addEventListener('submit', event => {
+        if (pin.length !== 4) {
+            event.preventDefault();
+        } else {
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Verifying...';
+        }
+    });
+
+    updateDisplay();
+</script>
+<!-- Smartsupp Live Chat script -->
+<script type="text/javascript">
+  var _smartsupp = _smartsupp || {};
+  _smartsupp.key = '416c985535d6ff5260a46c5f11586731b6de37e0';
+  window.smartsupp||(function(d) {
+    var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+    s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+    c.type='text/javascript';c.charset='utf-8';c.async=true;
+    c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+  })(document);
+  </script>
+  <noscript>Powered by <a href="https://www.smartsupp.com" target="_blank">Smartsupp</a></noscript>
+  <script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+  <script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>  
+</body>
+</html>
